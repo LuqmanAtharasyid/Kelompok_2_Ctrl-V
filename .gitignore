@@ -1,0 +1,34 @@
+# Environment & Rahasia (WAJIB tidak masuk Git)
+.env
+.env.*
+!.env.example
+
+# File unggahan pengguna (jaga struktur folder saja)
+uploads/bukti_bayar/*
+!uploads/bukti_bayar/.gitkeep
+!uploads/bukti_bayar/.htaccess
+
+# Log & berkas sementara / debug
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+debug*.php
+test_token*.txt
+
+# Dependensi (bila ada di masa depan)
+vendor/
+node_modules/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

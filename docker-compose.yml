@@ -1,0 +1,51 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: koskita_web
+    ports:
+      - "8080:80"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: koskita_db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-koskita}
+      DB_USER: ${DOCKER_DB_USER:-root}
+      DB_PASS: ${DOCKER_DB_PASS:-${DB_ROOT_PASS}}
+      APP_URL: http://localhost:8080
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      koskita_db:
+        condition: service_healthy
+    networks:
+      - ctrl_v
+
+  koskita_db:
+    image: ${MARIADB_IMAGE:-mariadb:12.3}
+    container_name: koskita_db
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-koskita}
+      MARIADB_USER: ${DB_USER:-koskita_user}
+      MARIADB_PASSWORD: ${DB_PASS:?Set DB_PASS di file .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?Set DB_ROOT_PASS di file .env}
+    volumes:
+      - koskita_mariadb_data:/var/lib/mysql
+      - ./database/koskita_xampp.sql:/docker-entrypoint-initdb.d/01_koskita.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ctrl_v
+
+networks:
+  ctrl_v:
+    name: ctrl_v
+    driver: bridge
+
+volumes:
+  koskita_mariadb_data:
