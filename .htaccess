@@ -1,0 +1,23 @@
+# KosKita Apache Configuration (XAMPP & Docker PHP-Apache)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Teruskan header Authorization (Bearer token) ke PHP pada Apache/XAMPP
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
+    # Blokir akses langsung HTTP ke direktori internal & file sensitif
+    RewriteRule ^(\.env|\.git|config/|includes/|repositories/|database/) - [F,L,NC]
+</IfModule>
+
+<FilesMatch "(^\.env|\.sql$|\.example$|docker-compose\.yml|Dockerfile)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
