@@ -44,6 +44,8 @@ header('Content-Type: ' . $mime);
 header('Content-Length: ' . (string) filesize($fullPath));
 header('Content-Disposition: inline; filename="' . $safeName . '"');
 header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: no-referrer');
 header('Cache-Control: private, max-age=300');
 
 readfile($fullPath);

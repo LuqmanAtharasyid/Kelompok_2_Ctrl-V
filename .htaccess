@@ -1,4 +1,6 @@
 # KosKita Apache Configuration (XAMPP & Docker PHP-Apache)
+# Hardening: nonaktifkan directory listing, teruskan Authorization Bearer,
+# blokir akses HTTP langsung ke direktori & berkas sensitif, dan kirim security headers.
 Options -Indexes
 
 <IfModule mod_rewrite.c>
@@ -8,11 +10,12 @@ Options -Indexes
     RewriteCond %{HTTP:Authorization} ^(.*)
     RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
 
-    # Blokir akses langsung HTTP ke direktori internal & file sensitif
-    RewriteRule ^(\.env|\.git|config/|includes/|repositories/|database/) - [F,L,NC]
+    # Blokir akses HTTP langsung (403) ke folder internal, unggahan mentah, dokumentasi, & dot-files
+    # File bukti pembayaran WAJIB diakses melalui pages/lihat_bukti.php (terproteksi RBAC & isolasi cabang)
+    RewriteRule ^(\.env|\.git|config/|includes/|repositories/|database/|uploads/|docs/) - [F,L,NC]
 </IfModule>
 
-<FilesMatch "(^\.env|\.sql$|\.example$|docker-compose\.yml|Dockerfile)$">
+<FilesMatch "(^\.env|^\.git|^\.dockerignore$|\.sql$|\.example$|\.md$|\.log$|\.bak$|docker-compose\.yml$|Dockerfile$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -21,3 +24,12 @@ Options -Indexes
         Deny from all
     </IfModule>
 </FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header unset X-Powered-By
+    Header always unset X-Powered-By
+</IfModule>

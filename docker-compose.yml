@@ -9,12 +9,12 @@ services:
     env_file:
       - .env
     environment:
+      APP_URL: ${APP_URL:-http://localhost:8080}
       DB_HOST: koskita_db
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-koskita}
-      DB_USER: ${DOCKER_DB_USER:-root}
-      DB_PASS: ${DOCKER_DB_PASS:-${DB_ROOT_PASS}}
-      APP_URL: http://localhost:8080
+      DB_USER: ${DB_USER:-koskita_user}
+      DB_PASS: ${DB_PASS:?Set DB_PASS di file .env}
     volumes:
       - .:/var/www/html
     depends_on:

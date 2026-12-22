@@ -1,16 +1,19 @@
-# Cegah eksekusi skrip di folder unggahan bukti pembayaran
+# Blokir TOTAL seluruh akses HTTP langsung ke folder unggahan bukti pembayaran (JPG, PNG, PDF, maupun skrip).
+# Seluruh file bukti bayar WAJIB disajikan melalui pages/lihat_bukti.php yang menegakkan RBAC & isolasi cabang.
 Options -Indexes -ExecCGI
 
-<FilesMatch "\.(php|phtml|php3|php4|php5|php7|php8|phar|cgi|pl|py|sh|exe|bat)$">
-    <IfModule mod_authz_core.c>
-        Require all denied
-    </IfModule>
-    <IfModule !mod_authz_core.c>
-        Order allow,deny
-        Deny from all
-    </IfModule>
-</FilesMatch>
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
 
 <IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
+    Header always set X-Content-Type-Options "nosniff"
 </IfModule>
